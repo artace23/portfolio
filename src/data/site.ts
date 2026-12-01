@@ -61,9 +61,16 @@ export type Project = {
   image: string;
   // "contain" shows the whole image (for phone mockups); the default crops to fill the frame.
   fit?: "cover" | "contain";
+  // Width / height of the image, so the frame matches it and nothing is cropped. Default 3 / 2.
+  ratio?: string;
   live?: string;
   // App Store listing, for apps that are published there.
   store?: string;
+  // Installer or releases page, for desktop software.
+  download?: string;
+  // Replaces the default "Live site" label, and the "Web app / Mobile app" label under the title.
+  liveLabel?: string;
+  kind?: string;
   code?: string;
   badge?: string;
   // Measured outcomes only. Each needs a number I can back up if asked.
@@ -74,6 +81,27 @@ export type Project = {
 };
 
 export const featured: Project[] = [
+  {
+    title: "Kodigo IDE",
+    tagline: "A Filipino-first code editor for Windows",
+    summary:
+      "A Windows code editor built on Code-OSS, the open-source base of VS Code. It has no built-in AI, no telemetry and no forced sign-in, so you choose your own extensions and tools.",
+    highlights: [
+      "Title-bar menu, a first-launch Getting Started guide and Import from VS Code",
+      "In-app updater that checks the SHA-256 hash before installing",
+      "X-Ray project graph and Change Impact panels",
+      "Filipino and English across the app and the website",
+      "Windows installer and a release pipeline on GitHub",
+    ],
+    stack: ["Code-OSS 1.147", "JavaScript / Node", "PowerShell", "HTML / CSS", "GitHub Pages"],
+    image: "/images/projects/kodigo.png",
+    ratio: "1671 / 941",
+    live: "https://kodigoapp.site",
+    liveLabel: "Visit website",
+    download: "https://github.com/artace23/kodigo-ide-releases",
+    kind: "Desktop app",
+    badge: "Latest",
+  },
   {
     title: "IAM",
     tint: "#d83a3a",
@@ -121,6 +149,7 @@ export const featured: Project[] = [
     summary: "Finishing tasks levels up a character. Built with React Native, with a Supabase backend in progress.",
     stack: ["React Native", "Supabase", "TypeScript"],
     image: "/images/projects/AwakenSystem.png",
+    ratio: "1907 / 1080",
     code: "https://github.com/artace23/AwakenSystem",
   },
   {
@@ -213,9 +242,9 @@ export const services = [
 ];
 
 export const process = [
-  { step: "01", title: "Talk it through", text: "We agree on what you need, what is out of scope and how you'll know it works." },
-  { step: "02", title: "Build in small steps", text: "You see working pieces early and can change direction before it gets expensive." },
-  { step: "03", title: "Launch and support", text: "I deploy it, hand over the access and stay available for fixes." },
+  { title: "Talk it through", text: "We agree on what you need, what is out of scope and how you'll know it works." },
+  { title: "Build in small steps", text: "You see working pieces early and can change direction before it gets expensive." },
+  { title: "Launch and support", text: "I deploy it, hand over the access and stay available for fixes." },
 ];
 
 export const experience = [

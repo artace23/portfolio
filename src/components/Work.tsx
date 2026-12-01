@@ -1,11 +1,11 @@
 import Image from "next/image";
-import { ArrowUpRight, Github, Smartphone } from "lucide-react";
+import { ArrowUpRight, Download, Github, Smartphone } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { HoverPreview } from "@/components/ui/HoverPreview";
 import { featured, more, type Project } from "@/data/site";
 
 function Links({ project, strong }: { project: Project; strong?: boolean }) {
-  if (!project.live && !project.store && !project.code) return null;
+  if (!project.live && !project.store && !project.code && !project.download) return null;
   const main = strong
     ? "inline-flex h-10 items-center gap-1.5 rounded-lg bg-ink px-4 text-bg hover:opacity-85 transition-opacity"
     : "inline-flex items-center gap-1 text-accent hover:underline underline-offset-4";
@@ -13,7 +13,12 @@ function Links({ project, strong }: { project: Project; strong?: boolean }) {
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
       {project.live && (
         <a href={project.live} target="_blank" rel="noopener noreferrer" className={main}>
-          Live site <ArrowUpRight className="w-4 h-4" />
+          {project.liveLabel ?? "Live site"} <ArrowUpRight className="w-4 h-4" />
+        </a>
+      )}
+      {project.download && (
+        <a href={project.download} target="_blank" rel="noopener noreferrer" className={main}>
+          <Download className="w-4 h-4" /> Download
         </a>
       )}
       {project.store && (
@@ -41,6 +46,7 @@ function Links({ project, strong }: { project: Project; strong?: boolean }) {
 
 // "Web app", "Mobile app", or "Mobile + IoT", read from the stack so it can't drift from the facts.
 function kindOf(p: Project) {
+  if (p.kind) return p.kind;
   const mobile = p.stack.some((s) => /react native|cordova|expo|ios/i.test(s));
   const iot = p.stack.some((s) => /iot/i.test(s));
   if (mobile && iot) return "Mobile + IoT";
@@ -51,12 +57,13 @@ function kindOf(p: Project) {
 function Shot({ project }: { project: Project }) {
   const href = project.live ?? project.store ?? project.code;
   const frame = (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-md border border-line bg-surface">
+    <div style={{ aspectRatio: project.ratio ?? "3 / 2" }} className="relative overflow-hidden rounded-md border border-line bg-surface">
       <Image
         src={project.image}
         alt={`${project.title} screenshot`}
         fill
-        sizes="(min-width: 1024px) 600px, 100vw"
+        sizes="(min-width: 1280px) 720px, (min-width: 1024px) 50vw, 100vw"
+        quality={92}
         className={`${
           project.fit === "contain" ? "object-contain p-3" : "object-cover object-top"
         } transition-transform duration-500 group-hover/shot:scale-[1.02]`}
@@ -81,13 +88,13 @@ function FeaturedCard({ project: p, index: i }: { project: Project; index: numbe
   const flip = i % 2 === 1;
   return (
     <article className="grid items-center gap-x-14 gap-y-8 py-14 lg:grid-cols-12">
-      <div className={`lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
+      <div className={`lg:col-span-6 ${flip ? "lg:order-2" : ""}`}>
         <Shot project={p} />
       </div>
 
-      <div className={`lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
+      <div className={`lg:col-span-6 ${flip ? "lg:order-1" : ""}`}>
         <p className="font-mono text-xs text-muted">
-          {String(i + 1).padStart(2, "0")} &mdash; {kindOf(p)}
+          {kindOf(p)}
           {p.badge && <span className="text-ink"> &middot; {p.badge}</span>}
         </p>
 
@@ -107,6 +114,17 @@ function FeaturedCard({ project: p, index: i }: { project: Project; index: numbe
               </span>
             ))}
           </p>
+        )}
+
+        {p.highlights && (
+          <ul className="mt-6 space-y-1.5 text-sm text-muted">
+            {p.highlights.slice(0, 5).map((h) => (
+              <li key={h} className="flex gap-3">
+                <span aria-hidden className="text-accent">&ndash;</span>
+                {h}
+              </li>
+            ))}
+          </ul>
         )}
 
         <p className="mt-6 font-mono text-xs text-muted">{p.stack.join(" / ")}</p>
@@ -147,7 +165,7 @@ export function Work() {
     <Section
       id="work"
       title="Selected work"
-      intro="Four projects I'd show first. Each one links to where you can see it running or read the code."
+      intro="Projects I'd show first. Each one links to where you can see it running or read the code."
     >
       <div className="divide-y divide-line border-y border-ink/80">
         {featured.map((p, i) => (
@@ -158,7 +176,6 @@ export function Work() {
       <div className="mt-24">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">More projects</h3>
-          <span className="font-mono text-sm text-muted">{String(more.length).padStart(2, "0")}</span>
         </div>
         <HoverPreview items={more.map(({ title, image, fit }) => ({ title, image, fit }))}>
           <ul className="divide-y divide-line border-y border-ink/80">
